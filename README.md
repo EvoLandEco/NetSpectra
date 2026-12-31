@@ -26,8 +26,6 @@ NetSpectra simulates such a network for ten days on the 40 COROP regions of the 
 
 ![Three charts with one column per day: places that take part, the share of a random walk on farms, and the eigenvalues of the magnetic Laplacian.](assets/screenshots/UI-B.png)
 
-[Hybrid Dynamic Networks and Higher-Order Statistics](https://qtj.me/writing/hybrid-corop-farm/) gives the definitions and explains how to read these figures.
-
 ## The model
 
 The chosen region is opened up into 5 to 100 farms, placed at random within its borders. The other 39 regions are points.
