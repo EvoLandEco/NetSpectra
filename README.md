@@ -1,128 +1,93 @@
 # NetSpectra
 
-**Higher‑order statistics for hybrid (farm + region) dynamic movement networks.**  
-A compact simulator and analysis scaffold for *temporal edge/node appearance*, *random‑walk mass*, and *directed spectral signatures* (magnetic Laplacian).
+**A simulated livestock movement network that shows one region farm by farm and the rest of the country region by region, with statistics for how it changes from day to day.**
 
-[![Version](https://img.shields.io/badge/version-v0.10--alpha-3b82f6)](#)
+[![Version](https://img.shields.io/badge/version-v0.11--alpha-1d2ccf)](#)
 ![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
 [![Last Commit](https://img.shields.io/github/last-commit/EvoLandEco/NetSpectra)](https://github.com/EvoLandEco/NetSpectra)
 
----
+**[Open the simulator](https://qtj.me/explorations/hybrid-networks.html)** in the browser, or download `hybrid_simulator.html` and open it from disk.
 
-## What is NetSpectra?
+![The simulator. A map of the Netherlands in blue, with the region Oost-Groningen opened up in a circle that shows its farms. Lines are movements of one day. Below, a bar for each of the ten days. On the right, the model in sentences with adjustable numbers.](assets/screenshots/UI-A.png)
 
-NetSpectra proposes a **hybrid dynamic graph representation** for livestock movement networks:
+## The idea
 
-- Keep **farm-level** detail inside one *focal* region (e.g., a COROP region in NL),
-- Contract everything outside into **regional supernodes** and **superflows**,
-- Analyze day-by-day dynamics with **higher‑order statistics** that go beyond static degree counts.
+Movement networks are often studied either farm by farm, which is a lot of detail, or region by region, which hides where things happen. A hybrid network keeps both:
 
-This lets you preserve local detail where you care most, while still retaining a coherent national “context backbone”.
+- one region of interest is shown at the level of farms,
+- every other region is a single point, and
+- movements join farms and regions in both directions.
 
-For formal definitions and interpretation guides, see **[My Blog Post](https://qtj.me/blog-Hybrid-COROP-Farm.html)**
+NetSpectra simulates such a network for ten days on the 40 COROP regions of the Netherlands. It then describes each day with three families of statistics that look further than the number of links per farm:
 
-Network simulator             |  Higher-order statistics
-:-------------------------:|:-------------------------:
-![Screenshot 1](assets/screenshots/UI-A.png)  |  ![Screenshot 2](assets/screenshots/UI-B.png)
+- **Turnover.** Movements (TEA) and places (TNA) that go on, come back, are new or have ended since the day before.
+- **π-mass.** The share of time that a random walk along the movements spends on farms.
+- **Magnetic Laplacian spectra.** A fingerprint of the network that takes the direction of movements into account.
 
----
+![Three charts with one column per day: places that take part, the share of a random walk on farms, and the eigenvalues of the magnetic Laplacian.](assets/screenshots/UI-B.png)
 
-## What’s included
+[Hybrid Dynamic Networks and Higher-Order Statistics](https://qtj.me/writing/hybrid-corop-farm/) gives the definitions and explains how to read these figures.
 
-- An interactive D3 simulator that generates a 10‑day hybrid network on the NL COROP map and visualizes:
-  - **TEA / TNA**: temporal edge / node appearance (new / reactivated / persistent / churn)
-  - **π‑mass**: stationary random-walk mass on Farms vs Regions (LIC-restricted)
-  - **Magnetic Laplacian spectra**: directed spectral signatures (with quality + weighting toggles)
-- COROP boundaries + label points (`nl_corop.geojson`, `nl_corop_labelpoint.geojson`)
+## The model
 
-> If you fork this for a different country, replace the two GeoJSONs in `assets/files/` and preserve the `statcode` / `statnaam` fields, or update the property lookups in the HTML.
+The chosen region is opened up into 5 to 100 farms, placed at random within its borders. The other 39 regions are points.
 
----
+- From one day to the next, a movement goes on with a fixed probability.
+- Every ordered pair without a movement can start one. The probability is set once for two farms and once for all other pairs.
+- A new movement has a volume between 1 and 120, which then varies by up to 15% a day.
 
-## Quickstart
+Each day is a directed network, and the statistics are computed from it as follows:
 
-### 1) Clone
+- **TEA and TNA** compare the set of movements, or of places that take part, with the day before and with all earlier days.
+- **π-mass** follows a lazy random walk on the largest set of places that can all reach one another. It is the stationary probability summed over farms.
+- **The spectra** are all eigenvalues of the normalised magnetic Laplacian on all places. The charge `q` sets how far a one-way movement turns the phase; at 0, direction does not count.
+- Volumes can be counted or left out in the walk and the spectrum.
+
+## Using it
+
+- Press a region on the map, or choose it in the text, to open it farm by farm.
+- Drag a blue number, or select it and press the arrow keys. The network is drawn again from the same seed, so the difference comes from that setting.
+- Play the ten days, or drag across the bars under the map. All charts move to the same day.
+- Point at a farm or a region to see its movements.
+- Start from a ready-made setting: Mixed trade, Steady partners, New partners daily or Busy farm cluster.
+- Save the picture (PNG), all movements (CSV) or the daily figures with all eigenvalues (CSV).
+- Copy the link. The address holds the settings, the seed and the day.
+
+## Files
+
+| File | What it holds |
+| --- | --- |
+| `hybrid_simulator.html` | The whole simulator, with its map, styles and fonts. It uses no external libraries and works offline. |
+| `assets/files/` | The regions and one point per region as GeoJSON, in the Dutch national grid (EPSG:28992) |
+| `tools/make-map.mjs` | Puts these two files into the simulator, with simplified borders |
+
+### Another country
+
+Replace the two GeoJSON files. They need coordinates in metres and the properties `statcode` and `statnaam`. Change the settings at the top of the script, then run
+
 ```bash
-git clone https://github.com/EvoLandEco/netspectra.git
-cd netspectra
+npm install --no-save topojson-server
+node tools/make-map.mjs
 ```
 
-### 2) Serve the repository root
-Browsers block `fetch()` from `file://`, so run a tiny local server from the repo root:
+Afterwards, change the first region (`region` in `FIRST` and `READY`) and the words about the Netherlands in the page.
 
-```bash
-python -m http.server 8000
+### In a page of your own
+
+```html
+<iframe src="hybrid_simulator.html" title="Hybrid network simulator" scrolling="no" style="width: 100%; min-height: 1180px; border: 0"></iframe>
 ```
 
-### 3) Open in browser
-```text
-http://localhost:8000/hybrid_simulator.html
-```
+With `scrolling="no"`, the simulator sets the height of its frame, provided that both come from the same site. It also follows the light or dark theme of the page around it (`class="dark"` or `data-theme` on `<html>`).
 
-Keep the bundled asset paths in place (or update the paths inside the HTML):
-- `assets/files/nl_corop.geojson`
-- `assets/files/nl_corop_labelpoint.geojson`
+## Changes in v0.11
 
-The simulator currently loads D3, Turf, numeric.js, and iframe-resizer from public CDNs, so the browser session needs internet access unless you vendor those dependencies locally.
-
----
-
-## How the simulator works
-
-Each run builds a 10-day directed hybrid network. The selected focal COROP is represented at farm level: `nFarms` farm nodes are sampled inside the focal polygon, while every non-focal COROP becomes one regional supernode positioned at its label point.
-
-Eligible directed pairs are split into four blocks: farm→farm, farm→region, region→farm, and region→region. On each day, yesterday’s edges persist with probability `p_keep`; all remaining eligible pairs can appear as new edges with probability `pBirthFF` for farm→farm pairs and `pBirthX` for every cross-region block. Each new edge receives a simulated positive trade volume, and persisted edges keep their volume with a small random perturbation.
-
-Statistics are computed from each day’s directed graph as follows:
-
-- **TEA / TNA** compare the current edge set or active-node set with the previous day and report persistent, reactivated, new, and churned activity, plus average novelty and persistence ratios across the 10 days.
-- **π-mass** builds a lazy row-stochastic walk, restricts it to the day’s largest irreducible / strongly connected component, computes the stationary distribution, and sums that mass over farm nodes versus region nodes.
-- **Magnetic spectra** build a normalized magnetic Laplacian from the directed adjacency matrix. `Fast` computes every other day and linearly interpolates skipped days, `Balanced` computes daily on the active induced subgraph, and `Full` computes daily on the full hybrid node set.
-- **Weight mode** affects π-mass and magnetic spectra only: `Unweighted` treats every edge as weight 1, while `Weighted` uses the simulated trade volumes.
-
----
-
-## How to use
-
-1. **Pick a focal region** and **farm count** (5-100).
-2. Tune network dynamics:
-   - **p_keep** controls persistence of yesterday’s edges,
-   - **Birth prob inside FF** controls new farm→farm edges,
-   - **Birth prob (FR/RF/RR)** controls new farm↔region and region→region edges.
-3. Use the **Day** slider to step through time.
-4. Use the **Unweighted / Weighted** switch to decide whether:
-   - π‑mass and magnetic spectra treat each edge equally (**unweighted**), or
-   - they incorporate simulated trade volume (**weighted**).
-5. Use **Spectrum quality** to trade speed for fidelity:
-   - **Fast** samples spectra every other day and interpolates the skipped days,
-   - **Balanced** computes spectra daily on the active induced subgraph,
-   - **Full** computes spectra daily on the full hybrid node set.
-
-The status badge in the map panel shows progress; hover it to reveal **Cancel** while heavy computations run.
-
----
-
-## Embedding in a blog
-
-The simulator supports:
-- automatic height resizing using **iframe-resizer**, and
-- dark-mode sync with a site-level `#darkmode` checkbox (if present).
-
-See the embedding snippet and explanation in:  
-**[https://qtj.me/blog-hybrid-corop-farm.html](https://qtj.me/blog-Hybrid-COROP-Farm.html)**
-
----
-
-## Acknowledgements
-
-NetSpectra’s simulator uses:
-- **D3.js** for visualization,
-- **Turf.js** for point-in-polygon sampling,
-- **numeric.js** for eigen-decomposition in the Web Worker,
-- **iframe-resizer** for clean iframe embedding.
-
----
+- A new interface: the chosen region opens up beside the map, all statistics share the same ten columns, and the model is written in sentences.
+- One file that opens from disk. It no longer needs a local server or libraries from other sites.
+- Spectra are exact for every day and are ready at once, so the quality setting is gone.
+- The volume of a movement that goes on can rise as well as fall. In earlier versions it could only fall.
+- A seed gives the same movements as before.
 
 ## License
 
-MIT License.
+MIT License. The regions come from [Statistics Netherlands](https://www.cbs.nl/en-gb/our-services/methods/definitions/corop-region). The fonts, Funnel Display and Funnel Sans, are under the SIL Open Font License 1.1.
