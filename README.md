@@ -48,7 +48,7 @@ Each day is a directed network, and the statistics are computed from it as follo
 - Play the ten days, or drag across the bars under the map. All charts move to the same day.
 - Point at a farm or a region to see its movements.
 - Start from a ready-made setting: Mixed trade, Steady partners, New partners daily or Busy farm cluster.
-- Save the picture (PNG), all movements (CSV) or the daily figures with all eigenvalues (CSV).
+- Save the image (PNG), all movements (CSV) or the daily figures with all eigenvalues (CSV).
 - Copy the link. The address holds the settings, the seed and the day.
 
 ## Files
