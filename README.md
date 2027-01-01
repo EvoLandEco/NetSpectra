@@ -6,7 +6,7 @@
 ![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
 [![Last Commit](https://img.shields.io/github/last-commit/EvoLandEco/NetSpectra)](https://github.com/EvoLandEco/NetSpectra)
 
-**[Open the simulator](https://qtj.me/explorations/hybrid-networks.html)** in the browser, or download `hybrid_simulator.html` and open it from disk.
+**[Open the simulator](https://tianjian.ai/explorations/hybrid-networks.html)** in the browser, or download `hybrid_simulator.html` and open it from disk.
 
 ![The simulator. A map of the Netherlands in blue, with the region Oost-Groningen opened up in a circle that shows its farms. Lines are movements of one day. Below, a bar for each of the ten days. On the right, the model in sentences with adjustable numbers.](assets/screenshots/UI-A.png)
 
